@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <data>
+        <variable name="self" type="com.github.kr328.clash.design.MainDesign" />
+        <variable name="clashRunning" type="boolean" />
+        <variable name="forwarded" type="String" />
+        <variable name="mode" type="String" />
+        <variable name="profileName" type="String" />
+        <variable name="colorClashStarted" type="int" />
+        <variable name="colorClashStopped" type="int" />
+        <variable name="hasProviders" type="boolean" />
+        <variable name="uploadSpeed" type="String" />
+        <variable name="downloadSpeed" type="String" />
+        <variable name="modeDirectSelected" type="boolean" />
+        <variable name="modeRuleSelected" type="boolean" />
+        <variable name="modeGlobalSelected" type="boolean" />
+        <variable name="latencyLoading" type="boolean" />
+        <variable name="colorModeText" type="int" />
+        <variable name="colorModeSelectedText" type="int" />
+        <import type="android.view.View" />
+        <import type="com.github.kr328.clash.design.MainDesign.Request" />
+    </data>
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingStart="@{self.surface.insets.start}"
+        android:paddingEnd="@{self.surface.insets.end}">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="false"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:animateLayoutChanges="true"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingTop="@{self.surface.insets.top}"
+                android:paddingBottom="@{self.surface.insets.bottom}">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="76dp"
+                    android:orientation="horizontal">
+                    <View
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="14dp"
+                        android:background="@drawable/ic_clash" />
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/application_name"
+                            android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/dashboard_subtitle"
+                            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                            android:textColor="?attr/colorControlNormal"
+                            android:alpha="0.68" />
+                    </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/dashboard_status_pill"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="7dp"
+                        android:text="@{clashRunning ? @string/connected : @string/disconnected}"
+                        android:textAllCaps="true"
+                        android:textColor="?attr/colorControlNormal"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/dashboard_title"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Headline5"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/dashboard_description"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+                    android:alpha="0.68" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="7dp"
+                    app:cardBackgroundColor="@android:color/transparent"
+                    app:strokeColor="@color/dashboard_glass_stroke"
+                    app:strokeWidth="1dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/dashboard_glass_surface"
+                        android:clipToOutline="true"
+                        android:padding="18dp">
+                        <com.github.kr328.clash.design.view.VerticalStripeView
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:importantForAccessibility="no" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/network_activity"
+                                android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="60s"
+                                android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                                android:alpha="0.6" />
+                        </LinearLayout>
+                        <com.github.kr328.clash.design.view.TrafficChartView
+                            android:id="@+id/traffic_chart"
+                            android:layout_width="match_parent"
+                            android:layout_height="126dp"
+                            android:layout_marginTop="8dp"
+                            android:contentDescription="@string/network_activity" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/upload_speed"
+                                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                                    android:alpha="0.65" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="@{uploadSpeed}"
+                                    android:textColor="?attr/colorControlNormal"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/download_speed"
+                                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                                    android:alpha="0.65" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="@{downloadSpeed}"
+                                    android:textColor="?attr/colorControlNormal"
+                                    android:alpha="0.72"
+                                    android:textSize="18sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="144dp"
+                    android:layout_height="144dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="22dp"
+                    android:layout_marginBottom="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:onClick="@{() -> self.request(Request.ToggleStatus)}"
+                    android:contentDescription="@{clashRunning ? @string/stop_tunnel : @string/start_tunnel}"
+                    app:cardBackgroundColor="@{clashRunning ? colorClashStarted : colorClashStopped}"
+                    app:cardCornerRadius="100dp"
+                    app:cardElevation="8dp"
+                    app:rippleColor="?attr/colorControlHighlight">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:orientation="vertical">
+                        <ImageView
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:src="@{clashRunning ? @drawable/ic_outline_check_circle : @drawable/ic_outline_not_interested}"
+                            android:tint="@android:color/white"
+                            android:contentDescription="@null" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="@{clashRunning ? @string/running : @string/start_tunnel}"
+                            android:textColor="@android:color/white"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:text="@{clashRunning ? @string/tap_to_stop : @string/tap_to_start}"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                    android:alpha="0.65" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    app:cardBackgroundColor="@android:color/transparent"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="6dp"
+                    app:strokeColor="@color/dashboard_glass_stroke"
+                    app:strokeWidth="1dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/dashboard_glass_surface"
+                        android:clipToOutline="true"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mode_section_title"
+                            android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                            android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@{clashRunning ? @string/mode_hint_live : @string/mode_hint_start}"
+                            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                            android:alpha="0.65" />
+                        <com.github.kr328.clash.design.view.VerticalStripeView
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="8dp"
+                            android:importantForAccessibility="no" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginEnd="4dp"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:enabled="@{clashRunning}"
+                                android:alpha="@{clashRunning ? 1.0f : 0.5f}"
+                                android:onClick="@{() -> self.request(Request.SetModeDirect)}"
+                                app:cardBackgroundColor="@android:color/transparent"
+                                app:cardCornerRadius="15dp"
+                                app:cardElevation="1dp"
+                                app:rippleColor="?attr/colorControlHighlight">
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@{modeDirectSelected ? @drawable/dashboard_mode_active : @drawable/dashboard_glass_chip}"
+                                    android:gravity="center"
+                                    android:text="@string/mode_direct_short"
+                                    android:textColor="@{modeDirectSelected ? colorModeSelectedText : colorModeText}"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+                            </com.google.android.material.card.MaterialCardView>
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginHorizontal="2dp"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:enabled="@{clashRunning}"
+                                android:alpha="@{clashRunning ? 1.0f : 0.5f}"
+                                android:onClick="@{() -> self.request(Request.SetModeRule)}"
+                                app:cardBackgroundColor="@android:color/transparent"
+                                app:cardCornerRadius="15dp"
+                                app:cardElevation="1dp"
+                                app:rippleColor="?attr/colorControlHighlight">
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@{modeRuleSelected ? @drawable/dashboard_mode_active : @drawable/dashboard_glass_chip}"
+                                    android:gravity="center"
+                                    android:text="@string/mode_rule_short"
+                                    android:textColor="@{modeRuleSelected ? colorModeSelectedText : colorModeText}"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+                            </com.google.android.material.card.MaterialCardView>
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="4dp"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:enabled="@{clashRunning}"
+                                android:alpha="@{clashRunning ? 1.0f : 0.5f}"
+                                android:onClick="@{() -> self.request(Request.SetModeGlobal)}"
+                                app:cardBackgroundColor="@android:color/transparent"
+                                app:cardCornerRadius="15dp"
+                                app:cardElevation="1dp"
+                                app:rippleColor="?attr/colorControlHighlight">
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:background="@{modeGlobalSelected ? @drawable/dashboard_mode_active : @drawable/dashboard_glass_chip}"
+                                    android:gravity="center"
+                                    android:text="@string/mode_global_short"
+                                    android:textColor="@{modeGlobalSelected ? colorModeSelectedText : colorModeText}"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+                            </com.google.android.material.card.MaterialCardView>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:cardBackgroundColor="@android:color/transparent"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="6dp"
+                    app:strokeColor="@color/dashboard_glass_stroke"
+                    app:strokeWidth="1dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/dashboard_glass_surface"
+                        android:clipToOutline="true"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+                        <com.github.kr328.clash.design.view.VerticalStripeView
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:importantForAccessibility="no" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/latency_top_title"
+                                android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                                android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/dashboard_mode_active"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:enabled="@{clashRunning &amp;&amp; !latencyLoading}"
+                                android:onClick="@{() -> self.request(Request.RefreshLatency)}"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="8dp"
+                                android:text="@{latencyLoading ? @string/latency_testing : @string/latency_refresh}"
+                                android:textColor="@android:color/white"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                        <com.github.kr328.clash.design.view.LatencyRankingView
+                            android:id="@+id/latency_nodes"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="5dp"
+                    app:cardBackgroundColor="@android:color/transparent"
+                    app:strokeColor="@color/dashboard_glass_stroke"
+                    app:strokeWidth="1dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/dashboard_glass_surface"
+                        android:clipToOutline="true"
+                        android:padding="16dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/connection_overview"
+                            android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                            android:textStyle="bold" />
+                        <com.github.kr328.clash.design.view.VerticalStripeView
+                            android:layout_width="match_parent"
+                            android:layout_height="5dp"
+                            android:layout_marginTop="8dp"
+                            android:importantForAccessibility="no" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:orientation="horizontal">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/profile"
+                                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                                    android:alpha="0.65" />
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:maxLines="1"
+                                    android:ellipsize="end"
+                                    android:text="@{profileName != null ? profileName : @string/not_selected}"
+                                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="36dp"
+                                android:layout_marginHorizontal="14dp"
+                                android:background="?attr/colorControlNormal"
+                                android:alpha="0.12" />
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/traffic_forwarded"
+                                    android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                                    android:alpha="0.65" />
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="@{forwarded}"
+                                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="@{mode}"
+                            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
+                            android:visibility="@{clashRunning ? View.VISIBLE : View.GONE}"
+                            android:alpha="0.72" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="@string/quick_access"
+                    android:textAppearance="@style/TextAppearance.MaterialComponents.Subtitle1"
+                    android:textStyle="bold" />
+                <com.github.kr328.clash.design.view.LargeActionCard
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="5dp"
+                    android:onClick="@{() -> self.request(Request.OpenProxy)}"
+                    android:visibility="@{clashRunning ? View.VISIBLE : View.GONE}"
+                    app:icon="@drawable/ic_baseline_apps"
+                    app:subtext="@{mode}"
+                    app:text="@string/proxy" />
+                <com.github.kr328.clash.design.view.LargeActionCard
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="5dp"
+                    android:onClick="@{() -> self.request(Request.OpenProfiles)}"
+                    app:icon="@drawable/ic_baseline_view_list"
+                    app:subtext="@{profileName != null ? @string/format_profile_activated(profileName) : @string/not_selected}"
+                    app:text="@string/profile" />
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    android:onClick="@{() -> self.request(Request.OpenLogs)}"
+                    app:icon="@drawable/ic_baseline_assignment"
+                    app:text="@string/logs" />
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    android:onClick="@{() -> self.request(Request.OpenProviders)}"
+                    android:visibility="@{clashRunning &amp;&amp; hasProviders ? View.VISIBLE : View.GONE}"
+                    app:icon="@drawable/ic_baseline_swap_vertical_circle"
+                    app:text="@string/providers" />
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    android:onClick="@{() -> self.request(Request.OpenSettings)}"
+                    app:icon="@drawable/ic_baseline_settings"
+                    app:text="@string/settings" />
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    android:onClick="@{() -> self.request(Request.OpenHelp)}"
+                    app:icon="@drawable/ic_baseline_help_center"
+                    app:text="@string/help" />
+                <com.github.kr328.clash.design.view.LargeActionLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="4dp"
+                    android:onClick="@{() -> self.request(Request.OpenAbout)}"
+                    app:icon="@drawable/ic_baseline_info"
+                    app:text="@string/about" />
+            </LinearLayout>
+        </ScrollView>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</layout>
